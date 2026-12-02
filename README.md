@@ -24,21 +24,21 @@ An iPhone-first web app (PWA) you install from Safari. It splits group costs acr
 2. **Push to GitHub** as a new private repo.
 3. **Vercel → Add New Project →** import the repo. Use the default Next.js settings.
 4. **Database:** in the Vercel project, go to **Storage → Create / Marketplace → Upstash for Redis** (free tier) and connect it to the project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically. The app also accepts `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` if those are the names you get.
-5. **No secrets to set.** The session key and notification keys are generated automatically on first launch. Each person creates their own 4-digit PIN the first time they log in, and the admin can reset anyone's PIN from Settings. *(Optional: set `TRIP_PINS=abhishek:1234,ayush:5678,…` to pre-assign PINs instead.)*
+5. **No secrets to set.** The session key and notification keys are generated automatically on first launch. The admin (Abhishek) creates his own PIN on first login, then sets everyone else's PIN in **Settings → People & PINs** and shares them. Each person can be logged in on one phone at a time; logging in on a new phone signs out the old one.
 6. **Redeploy** once after connecting the database.
 
 ## Install on each iPhone
 
 1. Open the Vercel URL in **Safari** (it has to be Safari).
 2. Tap **Share → Add to Home Screen**.
-3. Open it **from the home-screen icon** and tap your name. The first time, you create your PIN; after that you enter it. You stay logged in for 90 days.
+3. Open it **from the home-screen icon**, tap your name and enter the PIN Abhishek gave you. You stay logged in for 90 days.
 4. Tap **Turn on** in the "Get pinged" card and allow notifications. Apple only allows web-app push on iOS 16.4+, and only for apps opened from the home screen.
 
 ## Run locally
 
 ```
 npm install
-npm run dev        # http://localhost:3000 — create a PIN for each person on first login
+npm run dev        # http://localhost:3000 — log in as the admin first to create your PIN, then set the others in Settings
 ```
 
 Local data goes to `.data/db.json`. On Vercel a database is required; the app tells you if one is missing.

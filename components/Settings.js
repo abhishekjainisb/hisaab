@@ -116,14 +116,9 @@ export default function Settings({ ctx }) {
         <>
           <div className="section-h"><h2>People & PINs</h2></div>
           <div className="card list">
-            {ctx.members.map((m) => (
-              <div key={m.id} className="xfer">
-                <Avatar m={m} /><div className="grow"><div style={{ fontWeight: 650 }}>{m.name}</div><div className="tiny faint">login: {m.id}</div></div>
-                {m.id !== me && <ResetPin ctx={ctx} m={m} />}
-              </div>
-            ))}
+            {ctx.members.map((m) => <PinRow key={m.id} ctx={ctx} m={m} pin={state.pins?.[m.id]} me={me} />)}
           </div>
-          <p className="tiny faint" style={{ margin: '8px 4px 0' }}>Resetting lets that person create a new PIN the next time they log in.</p>
+          <p className="tiny faint" style={{ margin: '8px 4px 0' }}>Share each PIN with that person. Setting a new PIN signs them out. One phone per person — logging in on a new phone signs out the old one.</p>
         </>
       )}
 
@@ -134,12 +129,29 @@ export default function Settings({ ctx }) {
   );
 }
 
-function ResetPin({ ctx, m }) {
-  const [sure, setSure] = useState(false);
+function PinRow({ ctx, m, pin, me }) {
+  const [edit, setEdit] = useState(false);
+  const [val, setVal] = useState('');
+  const save = async () => {
+    if (!/^\d{4}$/.test(val)) { ctx.showToast('PIN must be 4 digits'); return; }
+    const ok = await ctx.saveSettings({ setPin: { id: m.id, pin: val } });
+    if (ok) { setEdit(false); setVal(''); if (m.id === me) location.reload(); else ctx.load(); }
+  };
   return (
-    <button className={`btn sm ${sure ? 'danger' : 'ghost'}`} onClick={async () => {
-      if (!sure) { setSure(true); setTimeout(() => setSure(false), 3000); return; }
-      await ctx.saveSettings({ resetPin: m.id }); setSure(false);
-    }}>{sure ? 'Tap to confirm' : 'Reset PIN'}</button>
+    <div className="xfer">
+      <Avatar m={m} />
+      <div className="grow">
+        <div style={{ fontWeight: 650 }}>{m.name}{m.id === me ? ' (you)' : ''}</div>
+        <div className="small num" style={{ letterSpacing: '0.12em', fontWeight: 700, color: pin ? 'var(--ink)' : 'var(--neg)' }}>{pin || 'no PIN yet'}</div>
+      </div>
+      {edit ? (
+        <>
+          <NumIn value={val} onChange={(v) => setVal(v.slice(0, 4))} decimal={false} style={{ width: 80, textAlign: 'center' }} placeholder="0000" autoFocus />
+          <button className="btn sm" onClick={save}>Save</button>
+        </>
+      ) : (
+        <button className="btn sm ghost" onClick={() => setEdit(true)}>{pin ? 'Change' : 'Set PIN'}</button>
+      )}
+    </div>
   );
 }

@@ -10,13 +10,16 @@ export default function Login({ members, tripName, subtitle }) {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState('enter'); // enter | create | confirm
   const [first, setFirst] = useState('');
+  const [kicked, setKicked] = useState(false);
+  useEffect(() => { if (localStorage.getItem('ts_kicked')) { setKicked(true); localStorage.removeItem('ts_kicked'); } }, []);
 
   const choose = async (m) => {
     setWho(m); setPin(''); setErr(''); setMode('enter');
     try {
       const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id }) });
       const j = await r.json();
-      if (j.hasPin === false) setMode('create');
+      if (j.canCreate) setMode('create');
+      else if (j.hasPin === false) setMode('none:' + j.adminName);
       else if (j.error) setErr(j.error);
     } catch { setErr('No internet'); }
   };
@@ -50,6 +53,7 @@ export default function Login({ members, tripName, subtitle }) {
       <div className="login page">
         <div className="caps" style={{ color: 'var(--accent)' }}>{subtitle}</div>
         <h1 style={{ marginTop: 8 }}>{tripName}<br /><span style={{ fontStyle: 'italic', color: 'var(--ink-2)' }}>trip money</span></h1>
+        {kicked && <div className="card banner" style={{ marginTop: 18 }}><span className="e">📱</span><div className="small">You were signed out because your account was used to log in on another phone. Only one phone per person.</div></div>}
         <p className="muted" style={{ marginTop: 14, fontSize: 16 }}>Who's this?</p>
         <div className="who">
           {members.map((m) => (
@@ -68,17 +72,17 @@ export default function Login({ members, tripName, subtitle }) {
       <div style={{ textAlign: 'center', marginTop: 24 }}>
         <Avatar m={who} size="lg" />
         <h2 className="display" style={{ fontSize: 28, fontWeight: 540, margin: '14px 0 4px' }}>Hi {who.name}</h2>
-        <div className="muted">{mode === 'create' ? 'First time here — create a 4-digit PIN' : mode === 'confirm' ? 'Type the same PIN again' : 'Enter your 4-digit PIN'}</div>
+        {mode.startsWith('none:') ? <div className="muted" style={{ marginTop: 8 }}>No PIN yet — ask <b>{mode.slice(5)}</b> to set one for you in Settings.</div> : <div className="muted">{mode === 'create' ? 'First time here — create a 4-digit PIN' : mode === 'confirm' ? 'Type the same PIN again' : 'Enter your 4-digit PIN'}</div>}
         <div className={`pin-dots ${shake ? 'shake' : ''}`}>
           {[0, 1, 2, 3].map((i) => <i key={i} className={pin.length > i ? 'on' : ''} />)}
         </div>
         <div className="neg small" style={{ minHeight: 20, fontWeight: 650 }}>{err}</div>
       </div>
-      <div className="pinpad">
+      {!mode.startsWith('none:') && <div className="pinpad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k, i) =>
           k ? <button key={i} className="key" onPointerDown={tap(k)} aria-label={k === '⌫' ? 'Delete' : k}>{k}</button> : <span key={i} />
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -46,7 +46,7 @@ export default function App({ initial, me }) {
   const load = useCallback(async () => {
     try {
       const r = await fetch('/api/state', { cache: 'no-store' });
-      if (r.status === 401) { location.reload(); return; }
+      if (r.status === 401) { localStorage.setItem('ts_kicked', '1'); location.reload(); return; }
       if (!r.ok) return;
       const s = await r.json();
       writeLS(CACHE, s);
