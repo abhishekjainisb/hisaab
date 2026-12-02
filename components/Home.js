@@ -108,7 +108,7 @@ export default function Home({ ctx, pending }) {
         <div className="lbl">{net > 0.5 ? 'You get back' : net < -0.5 ? 'You owe' : 'You’re all square'}</div>
         <div className="big num">{Math.abs(net) > 0.5 ? fmt(Math.abs(net), base) : '✓'}</div>
         <div className="small" style={{ opacity: 0.8, position: 'relative', zIndex: 1 }}>
-          {L.simplified.filter((t) => t.from === me || t.to === me).slice(0, 3).map((t, i) => (
+          {(ctx.isAdmin ? L.simplified : L.detailed).filter((t) => t.from === me || t.to === me).slice(0, 3).map((t, i) => (
             <span key={i}>{i ? ' · ' : ''}{t.from === me ? `pay ${ctx.m(t.to)?.name}` : `${ctx.m(t.from)?.name} pays you`} {fmt(t.amount, base)}</span>
           ))}
         </div>
@@ -126,15 +126,27 @@ export default function Home({ ctx, pending }) {
           {budget > 0 && <div className="track" style={{ marginTop: 8 }}><div className="fill" style={{ width: `${Math.min(100, (myCost / budget) * 100)}%`, background: myCost > budget ? 'var(--neg)' : 'var(--accent)' }} /></div>}
         </div>
         <div className="card stat">
-          <div className="k">Group spend</div>
+          <div className="k">{ctx.isAdmin ? 'Group spend' : 'Shared spends you\u2019re in'}</div>
           <div className="v num">{fmt(L.groupTotal, base)}</div>
           <div className="s">{day.n > 0 ? `${fmt(L.groupTotal / Math.max(1, day.n), base, { compact: true })} / day so far` : `${state.entries.filter((e) => e.type === 'expense' && !e.personal).length} shared expenses`}</div>
         </div>
       </div>
 
-      <div className="section-h"><h2>Everyone</h2><button onClick={() => ctx.setTab('settle')}>Who pays whom</button></div>
+      <div className="section-h"><h2>{ctx.isAdmin ? 'Everyone' : 'You & each friend'}</h2><button onClick={() => ctx.setTab('settle')}>Settle up</button></div>
       <div className="people">
-        {ctx.members.map((m) => {
+        {ctx.isAdmin ? null : ctx.members.filter((m) => m.id !== me).map((m) => {
+          const owe = L.detailed.find((t) => t.from === me && t.to === m.id)?.amount || 0;
+          const get = L.detailed.find((t) => t.from === m.id && t.to === me)?.amount || 0;
+          const v = get - owe;
+          return (
+            <div key={m.id} className="card person">
+              <div className="row"><Avatar m={m} size="sm" /><span className="ellip" style={{ fontWeight: 650, fontSize: 14 }}>{m.name}</span></div>
+              <div className={`amt num ${v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : 'faint'}`}>{Math.abs(v) < 0.5 ? 'settled' : fmt(Math.abs(v), base)}</div>
+              <div className="tiny faint">{v > 0.5 ? 'owes you' : v < -0.5 ? 'you owe' : 'nothing due'}</div>
+            </div>
+          );
+        })}
+        {ctx.isAdmin && ctx.members.map((m) => {
           const v = L.net[m.id] || 0;
           return (
             <div key={m.id} className="card person">

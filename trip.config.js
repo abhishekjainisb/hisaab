@@ -35,13 +35,12 @@ export const TRIP = {
   // Starting values for trip settings. After first launch these live in the
   // database and are edited from Settings inside the app.
   defaults: {
-    markupPct: 0, // % added on top of the live mid-market rate
+    markupPct: 3.5, // % added on top of the live mid-market rate for CARD / UPI payments
     budgetPerPerson: 0, // INR, 0 = no budget
-    // "Locked" rates: 1 unit of currency = `rate` INR.
+    // "Locked" rates: 1 unit of currency = `rate` INR. Add e.g. a USD cash rate in Settings if you carry dollars.
     fixedRates: [
+      // Cash payments use the locked rate whose label contains "Cash". Card/UPI use live + markup.
       { id: 'fx-cash-lkr', currency: 'LKR', label: 'Cash (money changer)', rate: 0.29 },
-      { id: 'fx-card-lkr', currency: 'LKR', label: 'Card rate', rate: 0.2895 },
-      { id: 'fx-card-usd', currency: 'USD', label: 'Forex card', rate: 94.5 },
     ],
   },
 };

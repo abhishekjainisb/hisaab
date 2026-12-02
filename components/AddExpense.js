@@ -11,11 +11,17 @@ const lastCur = () => { try { return localStorage.getItem('ts_last_cur'); } catc
 const lastMethod = () => { try { return localStorage.getItem('ts_last_method'); } catch { return null; } };
 
 /** Pick a sensible default rate for a currency + payment method. */
+// Cash → the locked cash rate (what you actually got at the money changer).
+// Card / UPI → live mid-market + the admin's markup (what the bank actually charges).
+// Other → plain live rate.
 function autoRate(currency, method, settings) {
-  const fixed = settings.fixedRates.filter((r) => r.currency === currency);
-  if (method === 'cash') { const f = fixed.find((r) => /cash/i.test(r.label)) || null; if (f) return { mode: 'fixed', fixedId: f.id }; }
-  if (method === 'card') { const f = fixed.find((r) => /card|forex/i.test(r.label)); if (f) return { mode: 'fixed', fixedId: f.id }; }
-  return { mode: 'live', markupPct: settings.markupPct };
+  if (method === 'cash') {
+    const fixed = settings.fixedRates.filter((r) => r.currency === currency);
+    const f = fixed.find((r) => /cash/i.test(r.label)) || fixed[0];
+    return f ? { mode: 'fixed', fixedId: f.id } : { mode: 'live', markupPct: 0 };
+  }
+  if (method === 'card' || method === 'upi') return { mode: 'live', markupPct: settings.markupPct };
+  return { mode: 'live', markupPct: 0 };
 }
 
 export default function AddExpense({ ctx, editing }) {
@@ -238,7 +244,7 @@ export default function AddExpense({ ctx, editing }) {
               </button>
             ))}
           </div>
-          <p className="small muted" style={{ marginTop: 14 }}>Cash and card pick their matching locked rate automatically (set in Settings). You can still change the rate on the amount screen.</p>
+          <p className="small muted" style={{ marginTop: 14 }}>Cash uses the locked cash rate. Card and UPI use the live rate + {settings.markupPct}% markup. You can still change the rate for this expense by tapping the green rate pill.</p>
         </Sheet>
       )}
 

@@ -146,7 +146,7 @@ export default function App({ initial, me }) {
     return <div className="app"><div className="empty"><div className="e">🌴</div><h3>Can't reach the server</h3><p>Check your connection and reopen the app.</p><button className="btn sm" onClick={load}>Try again</button></div></div>;
 
   const ctx = {
-    state, me, L, base: state.trip.base,
+    state, me, L, base: state.trip.base, isAdmin: me === state.trip.admin,
     members: state.members,
     m: (id) => state.members.find((x) => x.id === id),
     save, remove, saveSettings, confirmPayment, refreshRates, showToast, load,
