@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CURRENCY_META, METHODS } from '../trip.config.js';
-import { fmt, fmtRate } from '../lib/money.js';
+import { METHODS } from '../trip.config.js';
+import { fmt, fmtRate, curMeta } from '../lib/money.js';
 import { Sheet, Avatar, NumIn, Icon, catOf, uid, relTime } from './ui.js';
 import { enablePush, pushSupport } from './NotifyBanner.js';
 
@@ -68,7 +68,7 @@ export default function Settings({ ctx }) {
       <div className="card pad">
         <div className="caps">Live mid-market · {state.rates.source}{state.rates.fetchedAt ? ` · ${relTime(state.rates.fetchedAt)}` : ''}</div>
         {foreign.map((c) => (
-          <div key={c} className="kv"><span className="k">{CURRENCY_META[c]?.flag} 1 {c}</span><span className="v num">{state.rates.inrPer?.[c] ? fmt(state.rates.inrPer[c], base, { decimals: 4 }) : '—'}{c === 'LKR' && state.rates.inrPer?.[c] ? <span className="faint"> · ₹100 = Rs {Math.round(100 / state.rates.inrPer[c])}</span> : null}</span></div>
+          <div key={c} className="kv"><span className="k">{curMeta(c).flag} 1 {c}</span><span className="v num">{state.rates.inrPer?.[c] ? fmt(state.rates.inrPer[c], base, { decimals: 4 }) : '—'}{c === 'LKR' && state.rates.inrPer?.[c] ? <span className="faint"> · ₹100 = Rs {Math.round(100 / state.rates.inrPer[c])}</span> : null}</span></div>
         ))}
         <hr className="sep" />
         {!isAdmin ? (
@@ -87,11 +87,11 @@ export default function Settings({ ctx }) {
         </div>
         <hr className="sep" />
         <div style={{ fontWeight: 650 }}>Locked rates</div>
-        <div className="small muted" style={{ marginBottom: 6 }}>Rates you actually got — money-changer cash, forex card. Cash expenses use the one labelled “Cash”, card expenses the one labelled “Card”.</div>
+        <div className="small muted" style={{ marginBottom: 6 }}>Rates you actually got at a money changer. Cash expenses in that currency use it. Any currency without a locked rate (or paid by card/UPI) uses the live rate at the moment it's added.</div>
         {fixed.map((r, i) => (
           <div key={r.id} className="row" style={{ marginTop: 8, gap: 6 }}>
             <select value={r.currency} onChange={(e) => setFixed(fixed.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))} className="split-in" style={{ width: 78, textAlign: 'left', padding: '0 8px' }}>
-              {foreign.map((c) => <option key={c}>{c}</option>)}
+              {[...new Set([r.currency, ...foreign, ...Object.keys(state.rates.inrPer || {}).sort()])].filter((c) => c !== base).map((c) => <option key={c}>{c}</option>)}
             </select>
             <input className="split-in grow" style={{ textAlign: 'left', width: 'auto', minWidth: 0 }} value={r.label} onChange={(e) => setFixed(fixed.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="Label" />
             <NumIn value={r.rate} onChange={(v) => setFixed(fixed.map((x, j) => (j === i ? { ...x, rate: v } : x)))} style={{ width: 84 }} placeholder="₹" />

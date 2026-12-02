@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState, useEffect } from 'react';
-import { CATEGORIES, METHODS, CURRENCY_META } from '../trip.config.js';
-import { computeOwed, checkPaidBy, effectiveRate, evalExpr, fmt, fmtRate, round2 } from '../lib/money.js';
+import { CATEGORIES, METHODS } from '../trip.config.js';
+import CurrencyPicker from './CurrencyPicker.js';
+import { computeOwed, checkPaidBy, effectiveRate, evalExpr, fmt, fmtRate, round2, curMeta } from '../lib/money.js';
 import Keypad, { applyKey } from './Keypad.js';
 import { Sheet, Seg, NumIn, Check, Avatar, AvStack, Icon, uid, todayISO, dayLabel, catOf } from './ui.js';
 
@@ -33,7 +34,7 @@ export default function AddExpense({ ctx, editing }) {
 
   const [personal, setPersonal] = useState(E ? !!E.personal : !!preset.personal);
   const [expr, setExpr] = useState(E ? String(E.amount) : '');
-  const [currency, setCurrency] = useState(E?.currency || (trip.currencies.includes(lastCur()) ? lastCur() : trip.currencies[0]));
+  const [currency, setCurrency] = useState(E?.currency || lastCur() || trip.currencies[0]);
   const [method, setMethod] = useState(E?.method || lastMethod() || 'cash');
   const [rateSel, setRateSel] = useState(() =>
     E ? { mode: E.rateMode === 'base' ? 'live' : E.rateMode, locked: E.rate, label: E.rateLabel, markupPct: E.markupPct, fixedId: settings.fixedRates.find((r) => r.label === E.rateLabel && r.currency === E.currency)?.id, customRate: E.rateMode === 'custom' ? String(E.rate) : '' }
@@ -104,7 +105,7 @@ export default function AddExpense({ ctx, editing }) {
 
   const myShare = (owedRes.owed?.[me] || 0) * rate;
   const splitLabel = personal ? '' : split.members.length === allIds.length && split.mode === 'equal' ? `Everyone · ${allIds.length}` : `${split.mode === 'equal' ? 'Equally' : split.mode === 'exact' ? 'By amount' : split.mode === 'percent' ? 'By %' : 'By shares'} · ${split.members.length}`;
-  const meta = CURRENCY_META[currency] || { symbol: currency, flag: '🏳️' };
+  const meta = curMeta(currency);
   const shown = expr || '0';
 
   return (
@@ -195,19 +196,8 @@ export default function AddExpense({ ctx, editing }) {
       </div>
 
       {sub === 'cur' && (
-        <Sheet title="Currency" onClose={() => setSub(null)}>
-          {[...new Set([...trip.currencies, base])].map((c) => {
-            const mm = CURRENCY_META[c] || { flag: '🏳️', name: c };
-            return (
-              <button key={c} className="chk" onClick={() => { setCurrency(c); setRateTouched(false); setSub(null); }}>
-                <span style={{ fontSize: 26 }}>{mm.flag}</span>
-                <div className="grow"><div style={{ fontWeight: 700 }}>{c}</div><div className="small muted">{mm.name}</div></div>
-                <span className="small muted num">{c === base ? 'Base' : rates.inrPer?.[c] ? `1 = ${fmt(rates.inrPer[c], base, { decimals: 4 })}` : ''}</span>
-                <Check on={currency === c} radio />
-              </button>
-            );
-          })}
-        </Sheet>
+        <CurrencyPicker value={currency} base={base} rates={rates} quick={trip.currencies} fixedRates={settings.fixedRates}
+          onPick={(c) => { setCurrency(c); setRateTouched(false); }} onClose={() => setSub(null)} />
       )}
 
       {sub === 'rate' && (

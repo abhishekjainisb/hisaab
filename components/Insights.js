@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { CATEGORIES, METHODS, CURRENCY_META } from '../trip.config.js';
-import { fmt } from '../lib/money.js';
+import { CATEGORIES, METHODS } from '../trip.config.js';
+import { fmt, curMeta } from '../lib/money.js';
 import { Seg, Avatar, catOf, dayLabel, todayISO } from './ui.js';
 import { EntryRow } from './Home.js';
 
@@ -136,7 +136,7 @@ export default function Insights({ ctx }) {
             <hr className="sep" />
             <div className="caps" style={{ marginBottom: 6 }}>Spent in each currency</div>
             {Object.entries(byCurrency).map(([c, a]) => (
-              <div key={c} className="kv"><span className="k">{CURRENCY_META[c]?.flag} {c}</span><span className="v num">{fmt(a, c)}</span></div>
+              <div key={c} className="kv"><span className="k">{curMeta(c).flag} {c}</span><span className="v num">{fmt(a, c)}</span></div>
             ))}
           </div>
 

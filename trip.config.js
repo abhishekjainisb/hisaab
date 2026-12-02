@@ -17,8 +17,9 @@ export const TRIP = {
   // Everything is settled in this currency.
   baseCurrency: 'INR',
 
-  // Currencies offered on the add screen, in this order.
-  currencies: ['LKR', 'INR', 'USD'],
+  // Quick-pick currencies at the top of the currency list. ANY currency can still be
+  // picked from "All currencies" — it uses the live rate (+ markup for card/UPI).
+  currencies: ['LKR', 'INR', 'USD', 'EUR'],
 
   // Up to 8 people. `id` is the login handle (lowercase, no spaces).
   // Avatar colours are assigned automatically in this order.
@@ -42,6 +43,7 @@ export const TRIP = {
     fixedRates: [
       // Cash payments use the locked rate whose label contains "Cash". Card/UPI use live + markup.
       { id: 'fx-cash-lkr', currency: 'LKR', label: 'Cash (money changer)', rate: 0.29 },
+      { id: 'fx-cash-usd', currency: 'USD', label: 'Cash (money changer)', rate: 94 },
     ],
   },
 };

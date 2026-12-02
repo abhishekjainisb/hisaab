@@ -5,6 +5,7 @@ An iPhone-first web app (PWA) you install from Safari. It splits group costs acr
 ## What's in it
 
 - **Fast add screen.** Your phone keyboard never opens for amounts. There's a built-in calculator keypad (`4800+1200`, `3×850`), category tiles, and one-tap chips for who paid, the split, cash/card, date and place.
+- **Any currency.** LKR, INR, USD and EUR are quick picks; every other currency (160+) is searchable by name or code.
 - **Multi-currency with locked rates.** Every expense saves the rate it was added with, so it never drifts afterwards. You can use:
   - the live mid-market rate (ExchangeRate-API, refreshed every 3 h), plus an optional markup %
   - **locked rates** you set in Settings (money-changer cash rate, forex-card rate). Cash expenses pick up the "Cash" rate and card expenses the "Card" rate automatically

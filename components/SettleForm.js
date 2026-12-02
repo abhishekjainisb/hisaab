@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { CURRENCY_META } from '../trip.config.js';
-import { evalExpr, fmt, fmtRate, round2 } from '../lib/money.js';
+import CurrencyPicker from './CurrencyPicker.js';
+import { evalExpr, fmt, fmtRate, round2, curMeta } from '../lib/money.js';
 import Keypad, { applyKey } from './Keypad.js';
 import { Sheet, Avatar, Icon, Check, uid, todayISO, dayLabel } from './ui.js';
 
@@ -96,7 +96,7 @@ export default function SettleForm({ ctx, prefill }) {
 
           <div className="amount-box" style={{ marginTop: 6 }}>
             <div className="amount-line">
-              <button className="cur-btn" onClick={() => setSub('cur')}>{CURRENCY_META[currency]?.flag} {currency}</button>
+              <button className="cur-btn" onClick={() => setSub('cur')}>{curMeta(currency).flag} {currency}</button>
               <span className={`amount num ${expr ? '' : 'ph'}`}>{/[+−×÷]/.test(expr) ? amount.toLocaleString('en-IN') : group(expr || '0')}</span>
               <span className="caret" />
             </div>
@@ -155,16 +155,9 @@ export default function SettleForm({ ctx, prefill }) {
       )}
 
       {sub === 'cur' && (
-        <Sheet title="Paid in which currency?" onClose={() => setSub(null)}>
-          {[...new Set([base, ...state.trip.currencies])].map((c) => (
-            <button key={c} className="chk" onClick={() => { setCurrency(c); setRateSel({ mode: 'live' }); setSub(null); }}>
-              <span style={{ fontSize: 26 }}>{CURRENCY_META[c]?.flag}</span>
-              <div className="grow"><div style={{ fontWeight: 700 }}>{c}</div><div className="small muted">{CURRENCY_META[c]?.name}</div></div>
-              <Check on={currency === c} radio />
-            </button>
-          ))}
-          <p className="small muted">Paying back in LKR cash? Pick LKR — it's converted to {base} at the rate you choose.</p>
-        </Sheet>
+        <CurrencyPicker title="Paid in which currency?" value={currency} base={base} rates={state.rates} quick={state.trip.currencies} fixedRates={state.settings.fixedRates}
+          onPick={(c) => { setCurrency(c); const f = state.settings.fixedRates.find((r) => r.currency === c && /cash/i.test(r.label)); setRateSel(f && method === 'cash' ? { mode: 'fixed', id: f.id } : { mode: 'live' }); }}
+          onClose={() => setSub(null)} note={`Paying back in another currency? Pick it — it's converted to ${base} at the rate you choose (locked cash rate if there is one, otherwise live).`} />
       )}
 
       {sub === 'rate' && (
