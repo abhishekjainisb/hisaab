@@ -1,4 +1,4 @@
-# Trip money — shared expenses for the Sri Lanka trip
+# Hisaab — shared expenses for the Sri Lanka trip
 
 An iPhone-first web app (PWA) you install from Safari. It splits group costs across INR / LKR / USD, tracks personal spends privately, notifies everyone on every change, and tells you the fewest payments needed to settle.
 

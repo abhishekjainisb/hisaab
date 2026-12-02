@@ -4,10 +4,10 @@ import './globals.css';
 import { TRIP } from '../trip.config.js';
 
 export const metadata = {
-  title: TRIP.name + ' · Trip money',
-  description: 'Shared expenses for the trip',
+  title: TRIP.appName,
+  description: `${TRIP.appName} — shared expenses for ${TRIP.name}`,
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: TRIP.name },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: TRIP.appName },
   icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
   formatDetection: { telephone: false },
 };

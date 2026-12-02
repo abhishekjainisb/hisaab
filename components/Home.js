@@ -94,8 +94,8 @@ export default function Home({ ctx, pending }) {
     <div className="page">
       <div className="topbar">
         <div>
-          <h1>{state.trip.name}</h1>
-          <div className="sub"><span className="pill sm accent">{day.label}</span>{pending > 0 && <span className="sync"><Icon n="cloud" s={14} /> {pending} to sync</span>}</div>
+          <h1>{state.trip.appName}</h1>
+          <div className="sub"><span className="pill sm accent">{state.trip.name} · {day.label}</span>{pending > 0 && <span className="sync"><Icon n="cloud" s={14} /> {pending} to sync</span>}</div>
         </div>
         <button onClick={() => ctx.open('settings')} aria-label="Settings" style={{ position: 'relative' }}>
           <Avatar m={meM} ring />

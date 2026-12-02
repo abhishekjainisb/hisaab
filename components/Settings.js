@@ -32,7 +32,7 @@ export default function Settings({ ctx }) {
     const csv = [head, ...rows].map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `${state.trip.name.replace(/\s+/g, '-')}-expenses.csv`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `${state.trip.appName}-${state.trip.name.replace(/\s+/g, '-')}-expenses.csv`; a.click();
   };
 
   const logout = async () => { await fetch('/api/logout', { method: 'POST' }); localStorage.removeItem('ts_state_v1'); location.reload(); };
@@ -58,7 +58,7 @@ export default function Settings({ ctx }) {
       <div className="card pad">
         {!state.push.enabled ? <p className="small muted" style={{ margin: 0 }}>Not configured on the server yet (add VAPID keys — see README).</p>
           : support === 'needs-install' ? <p className="small" style={{ margin: 0 }}>On iPhone, notifications only work from the installed app: <b>Share → Add to Home Screen</b>, then open it from your home screen.</p>
-          : support === 'denied' ? <p className="small" style={{ margin: 0 }}>Blocked. Turn on in iPhone <b>Settings → Notifications → {state.trip.name}</b>.</p>
+          : support === 'denied' ? <p className="small" style={{ margin: 0 }}>Blocked. Turn on in iPhone <b>Settings → Notifications → {state.trip.appName}</b>.</p>
           : state.push.subscribed && support === 'granted'
             ? <div className="row"><span className="grow small"><b className="pos">On</b> for this phone</span><button className="btn sm ghost" onClick={() => fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'test' }) }).then(() => ctx.showToast('Test sent'))}>Send test</button></div>
             : <div className="row"><span className="grow small">Get a ping for every add, edit and delete.</span><button className="btn sm" onClick={() => enablePush(ctx)}>Turn on</button></div>}

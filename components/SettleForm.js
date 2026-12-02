@@ -67,7 +67,7 @@ export default function SettleForm({ ctx, prefill }) {
   };
 
   const upiLink = upiId && amount > 0 && currency === 'INR'
-    ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(ctx.m(to)?.name || '')}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(state.trip.name + ' trip')}`
+    ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(ctx.m(to)?.name || '')}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(state.trip.appName + ' · ' + state.trip.name)}`
     : null;
   const pm = PAY_METHODS.find((x) => x.id === method);
 

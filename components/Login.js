@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Avatar, Icon } from './ui.js';
 
-export default function Login({ members, tripName, subtitle }) {
+export default function Login({ members, appName, tripName, subtitle }) {
   const [who, setWho] = useState(null);
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
@@ -51,8 +51,8 @@ export default function Login({ members, tripName, subtitle }) {
   if (!who)
     return (
       <div className="login page">
-        <div className="caps" style={{ color: 'var(--accent)' }}>{subtitle}</div>
-        <h1 style={{ marginTop: 8 }}>{tripName}<br /><span style={{ fontStyle: 'italic', color: 'var(--ink-2)' }}>trip money</span></h1>
+        <div className="caps" style={{ color: 'var(--accent)' }}>{tripName} · {subtitle}</div>
+        <h1 style={{ marginTop: 8 }}>{appName}</h1>
         {kicked && <div className="card banner" style={{ marginTop: 18 }}><span className="e">📱</span><div className="small">You were signed out because your account was used to log in on another phone. Only one phone per person.</div></div>}
         <p className="muted" style={{ marginTop: 14, fontSize: 16 }}>Who's this?</p>
         <div className="who">

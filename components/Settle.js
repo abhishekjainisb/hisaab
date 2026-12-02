@@ -13,7 +13,7 @@ export default function Settle({ ctx }) {
 
   const share = async () => {
     const lines = (ctx.isAdmin ? L.simplified : list).map((t) => `• ${ctx.m(t.from)?.name} → ${ctx.m(t.to)?.name}: ${fmt(t.amount, base)}`);
-    const text = `${state.trip.name} — settle up\n${lines.length ? lines.join('\n') : 'All settled 🎉'}${ctx.isAdmin ? `\n\nGroup spend: ${fmt(L.groupTotal, base)}` : ''}`;
+    const text = `${state.trip.appName} · ${state.trip.name} — settle up\n${lines.length ? lines.join('\n') : 'All settled 🎉'}${ctx.isAdmin ? `\n\nGroup spend: ${fmt(L.groupTotal, base)}` : ''}`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); ctx.showToast('Copied — paste in WhatsApp'); } } catch {}
   };
 

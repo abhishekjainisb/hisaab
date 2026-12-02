@@ -5,7 +5,8 @@
 // ─────────────────────────────────────────────────────────────
 
 export const TRIP = {
-  name: 'Sri Lanka',
+  appName: 'Hisaab', // the app's name — home-screen icon, title, login
+  name: 'Sri Lanka', // the trip, shown as a tag under the app name
   subtitle: 'Dec 2026',
   startDate: '2026-12-20', // YYYY-MM-DD — used for "Day 3 of 9" and per-day charts
   endDate: '2026-12-28',
