@@ -10,6 +10,7 @@ import AddExpense from './AddExpense.js';
 import EntryDetail from './EntryDetail.js';
 import SettleForm from './SettleForm.js';
 import Settings from './Settings.js';
+import FrontSeat from './FrontSeat.js';
 
 const CACHE = 'ts_state_v1';
 const OUTBOX = 'ts_outbox_v1';
@@ -79,6 +80,7 @@ export default function App({ initial, me }) {
     if (!initial) { const c = readLS(CACHE, null); if (c) setState(applyOutbox(c)); }
     else { writeLS(CACHE, initial); setState(applyOutbox(initial)); }
     flush();
+    if (new URLSearchParams(location.search).get('seat')) { setSheet({ kind: 'seat' }); history.replaceState(null, '', '/'); }
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
       navigator.serviceWorker.addEventListener('message', (e) => e.data === 'refresh' && load());
@@ -182,6 +184,7 @@ export default function App({ initial, me }) {
       {sheet?.kind === 'detail' && <EntryDetail ctx={ctx} entry={sheet.data} />}
       {sheet?.kind === 'settle' && <SettleForm ctx={ctx} prefill={sheet.data} />}
       {sheet?.kind === 'settings' && <Settings ctx={ctx} />}
+      {sheet?.kind === 'seat' && <FrontSeat ctx={ctx} />}
 
       {toast && (
         <div className="toast" role="status">

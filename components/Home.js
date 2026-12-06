@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { fmt } from '../lib/money.js';
 import { Avatar, Icon, catOf, dayLabel, todayISO } from './ui.js';
 import NotifyBanner from './NotifyBanner.js';
+import { FrontSeatCard } from './FrontSeat.js';
 
 export function tripDay(trip) {
   const t = new Date(todayISO() + 'T12:00:00');
@@ -117,6 +118,8 @@ export default function Home({ ctx, pending }) {
           <button className="chip" onClick={() => ctx.open('add', { personal: true })}>+ Personal spend</button>
         </div>
       </div>
+
+      <FrontSeatCard ctx={ctx} />
 
       <div className="stats">
         <div className="card stat">

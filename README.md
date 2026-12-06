@@ -17,6 +17,7 @@ An iPhone-first web app (PWA) you install from Safari. It splits group costs acr
 - **Insights:** spend by category, day by day, paid vs. used per person, cash vs. card, which currency, which place, and the biggest spends. Each one has a Group view and a My-spending view.
 - **Activity feed and push notifications** for every add, edit and delete by anyone.
 - **Works offline.** Expenses added without signal are saved on your phone and sync automatically later. Spotty data in the hills is expected.
+- **Front seat lucky draw:** pick who's in the car and spin. Fair mode only puts the people with the fewest front seats so far into the hat. Everyone is notified, anyone who missed it sees the spin replayed, a re-spin for the same ride within 15 minutes replaces the last result, and there's a running tally. The admin can also pick directly.
 - CSV export, an optional per-person budget, and light/dark mode that follows your iPhone.
 
 ## Deploy (about 15 minutes)

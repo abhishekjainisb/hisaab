@@ -318,3 +318,39 @@ input, select, textarea { font: inherit; color: inherit; font-size: 17px; /* ≥
 .feed-i.new { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
 .feed-i .when { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
 hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+
+/* ── Front seat ────────────────────────────── */
+.seat-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-top: 12px; position: relative; }
+.seat-ico { font-size: 28px; width: 46px; height: 46px; border-radius: 14px; background: var(--accent-soft); display: grid; place-items: center; flex: 0 0 auto; }
+.dot-new { position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 9px; background: var(--neg); border: 2px solid var(--card); }
+.av.xl { width: 78px; height: 78px; font-size: 32px; box-shadow: 0 0 0 4px rgba(255,255,255,0.18); }
+.stage {
+  position: relative; border-radius: 26px; padding: 14px 14px 16px; color: #f6f2e8; overflow: hidden; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, #1f7a64 0%, transparent 65%), linear-gradient(170deg, #0e5e4e 0%, #083a30 100%);
+  box-shadow: 0 18px 36px -18px rgba(10, 66, 55, 0.8);
+}
+.stage-lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+.window {
+  position: relative; height: 200px; overflow: hidden; margin: 8px 0 4px;
+  -webkit-mask-image: linear-gradient(transparent 0, transparent 8%, #000 30%, #000 70%, transparent 92%); mask-image: linear-gradient(transparent 0, transparent 8%, #000 30%, #000 70%, transparent 92%);
+}
+.reel { padding-top: 34px; will-change: transform; }
+.reel-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-family: var(--display); font-size: 24px; font-weight: 560; }
+.reel-item .q { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; background: rgba(255,255,255,0.12); }
+.frame { position: absolute; left: 12%; right: 12%; top: 34px; height: 132px; border-radius: 22px; border: 2px solid rgba(227, 155, 45, 0.85); box-shadow: 0 0 0 999px rgba(0,0,0,0.0), inset 0 0 24px rgba(227,155,45,0.25); pointer-events: none; transition: all 0.3s; }
+.stage.spinning .frame { border-color: rgba(255,255,255,0.35); }
+.stage.won .frame { animation: framePop 0.9s ease both; }
+.stage.won .reel-item:nth-last-child(3) { animation: winPop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes winPop { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1.05); } }
+@keyframes framePop { 0% { box-shadow: 0 0 0 0 rgba(227,155,45,0.7); } 100% { box-shadow: 0 0 0 26px rgba(227,155,45,0); } }
+.stage-foot { min-height: 40px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; opacity: 0.92; position: relative; z-index: 2; }
+.stage-foot b { font-size: 17px; font-family: var(--display); font-weight: 560; }
+.confetti { position: absolute; left: 50%; top: 45%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.confetti i { position: absolute; left: 0; top: 0; border-radius: 2px; opacity: 0; animation: burst 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) forwards; }
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 120px)) rotate(var(--r)); }
+}
+.spin-btn { height: 58px; font-size: 18px; background: linear-gradient(180deg, #e9a63d, #d58a1c); color: #2a1a05; box-shadow: 0 10px 22px -10px rgba(213, 138, 28, 0.9); }
+@media (prefers-reduced-motion: reduce) { .reel { transition: none !important; } .confetti { display: none; } }
