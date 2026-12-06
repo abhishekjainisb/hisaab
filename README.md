@@ -12,7 +12,7 @@ An iPhone-first web app (PWA) you install from Safari. It splits group costs acr
   - **"Card charged me exactly ₹X"**: type the rupee amount from the bank SMS and the app works out the real rate
   - a custom rate
 - **Splits:** equally, exact amounts, percentages or shares, for any subset of people. Multiple payers are supported too.
-- **Personal expenses ("Just me")** are visible only to you. They count towards *your trip cost* but don't touch anyone's balance.
+- **Personal expenses ("Just me")** aren't split. They count towards *your trip cost* but don't touch anyone's balance (everyone can see them).
 - **Settle up** has two views. *Simplified* gives the fewest transfers. *Who owes whom* shows the direct pairwise debts. You can record a payment in one tap, open your UPI app with the amount filled in (once your friend saves their UPI ID), or share the summary to WhatsApp.
 - **Insights:** spend by category, day by day, paid vs. used per person, cash vs. card, which currency, which place, and the biggest spends. Each one has a Group view and a My-spending view.
 - **Activity feed and push notifications** for every add, edit and delete by anyone.
@@ -47,7 +47,7 @@ Local data goes to `.data/db.json`. On Vercel a database is required; the app te
 
 ## Notes and limits
 
-- **Privacy wall:** apart from the admin, each person only sees the expense and payment details and gets notifications for things they're part of. The **Activity feed is open to everyone** (who added/edited/deleted what, and the amount) (they paid, they're in the split, or they added it). Settle-up defaults to the group-wide fewest-payments plan for everyone; each person only sees the payments that involve them ("Who owes whom" shows their direct debts). The admin sees everything. Personal expenses stay visible only to their owner, admin included.
+- **Open book:** everyone sees every transaction, personal ones included, plus the full activity feed and group balances. Only the owner can edit or delete a personal expense; admin-only powers (rates, PINs, front-seat pick/reset) stay with the admin.
 - **Admin:** only `admin` in `trip.config.js` (Abhishek) can change trip settings: markup, locked rates and budget. Everyone else sees them read-only but can still pick any rate on their own expense. Structural changes (people, categories, dates) are code edits plus a redeploy.
 - **Security is "friends-grade".** A 4-digit PIN locks the person out for 15 minutes after 6 wrong tries. The cookie is signed and HTTP-only. It's fine for trip money; don't reuse a PIN you use for something real.
 - **Anyone in the group can edit or delete any group expense,** like Splitwise. It all shows in Activity and triggers a notification, so nothing changes silently. Deletes are soft: the row is kept in the database.

@@ -21,7 +21,7 @@ export function myEffect(e, me) {
     if (e.to === me) return { cls: 'neg', a: e.amount * e.rate, t: 'you received' };
     return { cls: 'faint', a: 0, t: '' };
   }
-  if (e.personal) return { cls: 'faint', a: e.amount * e.rate, t: 'personal' };
+  if (e.personal) return e.createdBy === me ? { cls: 'faint', a: e.amount * e.rate, t: 'personal' } : { cls: 'faint', a: 0, t: 'their personal' };
   const paid = (e.paidBy?.[me] || 0) * e.rate;
   const owed = (e.owed?.[me] || 0) * e.rate;
   const d = paid - owed;
@@ -48,7 +48,7 @@ export function EntryRow({ e, ctx }) {
   }
   const c = catOf(e.category);
   const payers = Object.keys(e.paidBy || {});
-  const who = e.personal ? 'Just you' : payers.length > 1 ? `${payers.length} people paid` : `${payers[0] === me ? 'You' : ctx.m(payers[0])?.name} paid`;
+  const who = e.personal ? (e.createdBy === me ? 'Just you' : `${ctx.m(e.createdBy)?.name} · personal`) : payers.length > 1 ? `${payers.length} people paid` : `${payers[0] === me ? 'You' : ctx.m(payers[0])?.name} paid`;
   return (
     <button className="item" onClick={() => ctx.open('detail', e)}>
       <span className="cat">{c.emoji}</span>
@@ -85,8 +85,8 @@ export default function Home({ ctx, pending }) {
   const heroCls = net > 0.5 ? '' : net < -0.5 ? 'owe' : 'even';
 
   const list = state.entries.filter((e) => {
-    if (filter === 'mine') return e.type === 'settle' ? e.from === me || e.to === me : e.personal || e.paidBy?.[me] || e.owed?.[me];
-    if (filter === 'personal') return e.personal;
+    if (filter === 'mine') return e.type === 'settle' ? e.from === me || e.to === me : e.personal ? e.createdBy === me : e.paidBy?.[me] || e.owed?.[me];
+    if (filter === 'personal') return e.personal && e.createdBy === me;
     if (filter === 'group') return !e.personal;
     return true;
   });
@@ -129,15 +129,15 @@ export default function Home({ ctx, pending }) {
           {budget > 0 && <div className="track" style={{ marginTop: 8 }}><div className="fill" style={{ width: `${Math.min(100, (myCost / budget) * 100)}%`, background: myCost > budget ? 'var(--neg)' : 'var(--accent)' }} /></div>}
         </div>
         <div className="card stat">
-          <div className="k">{ctx.isAdmin ? 'Group spend' : 'Shared spends you\u2019re in'}</div>
+          <div className="k">{ctx.seeAll ? 'Group spend' : 'Shared spends you\u2019re in'}</div>
           <div className="v num">{fmt(L.groupTotal, base)}</div>
           <div className="s">{day.n > 0 ? `${fmt(L.groupTotal / Math.max(1, day.n), base, { compact: true })} / day so far` : `${state.entries.filter((e) => e.type === 'expense' && !e.personal).length} shared expenses`}</div>
         </div>
       </div>
 
-      <div className="section-h"><h2>{ctx.isAdmin ? 'Everyone' : 'You & each friend'}</h2><button onClick={() => ctx.setTab('settle')}>Settle up</button></div>
+      <div className="section-h"><h2>{ctx.seeAll ? 'Everyone' : 'You & each friend'}</h2><button onClick={() => ctx.setTab('settle')}>Settle up</button></div>
       <div className="people">
-        {ctx.isAdmin ? null : ctx.members.filter((m) => m.id !== me).map((m) => {
+        {ctx.seeAll ? null : ctx.members.filter((m) => m.id !== me).map((m) => {
           const owe = ctx.simple.find((t) => t.from === me && t.to === m.id)?.amount || 0;
           const get = ctx.simple.find((t) => t.from === m.id && t.to === me)?.amount || 0;
           const v = get - owe;
@@ -149,7 +149,7 @@ export default function Home({ ctx, pending }) {
             </div>
           );
         })}
-        {ctx.isAdmin && ctx.members.map((m) => {
+        {ctx.seeAll && ctx.members.map((m) => {
           const v = L.net[m.id] || 0;
           return (
             <div key={m.id} className="card person">

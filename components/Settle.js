@@ -7,13 +7,13 @@ import { EntryRow } from './Home.js';
 export default function Settle({ ctx }) {
   const { L, me, base, state } = ctx;
   const [mode, setMode] = useState('simple');
-  const list = (mode === 'simple' ? ctx.simple : L.detailed).filter((t) => ctx.isAdmin || t.from === me || t.to === me).slice().sort((a, b) => (b.from === me || b.to === me) - (a.from === me || a.to === me) || b.amount - a.amount);
+  const list = (mode === 'simple' ? ctx.simple : L.detailed).filter((t) => ctx.seeAll || t.from === me || t.to === me).slice().sort((a, b) => (b.from === me || b.to === me) - (a.from === me || a.to === me) || b.amount - a.amount);
   const payments = state.entries.filter((e) => e.type === 'settle');
   const name = (id) => (id === me ? 'You' : ctx.m(id)?.name);
 
   const share = async () => {
-    const lines = (ctx.isAdmin ? L.simplified : ctx.simple).map((t) => `• ${ctx.m(t.from)?.name} → ${ctx.m(t.to)?.name}: ${fmt(t.amount, base)}`);
-    const text = `${state.trip.appName} · ${state.trip.name} — settle up\n${lines.length ? lines.join('\n') : 'All settled 🎉'}${ctx.isAdmin ? `\n\nGroup spend: ${fmt(L.groupTotal, base)}` : ''}`;
+    const lines = (ctx.seeAll ? L.simplified : ctx.simple).map((t) => `• ${ctx.m(t.from)?.name} → ${ctx.m(t.to)?.name}: ${fmt(t.amount, base)}`);
+    const text = `${state.trip.appName} · ${state.trip.name} — settle up\n${lines.length ? lines.join('\n') : 'All settled 🎉'}${ctx.seeAll ? `\n\nGroup spend: ${fmt(L.groupTotal, base)}` : ''}`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); ctx.showToast('Copied — paste in WhatsApp'); } } catch {}
   };
 
@@ -26,7 +26,7 @@ export default function Settle({ ctx }) {
 
       <Seg value={mode} onChange={setMode} options={[{ value: 'simple', label: 'Simplified' }, { value: 'detailed', label: 'Who owes whom' }]} />
       <p className="small muted" style={{ margin: '10px 4px 12px' }}>
-        {!ctx.isAdmin ? (mode === 'simple'
+        {!ctx.seeAll ? (mode === 'simple'
           ? 'Fewest payments for the whole group. You may be asked to pay someone you never split with directly — it nets out across everyone.'
           : 'Direct debts with each person, from the expenses you shared with them.') : mode === 'simple'
           ? `Fewest payments to clear everything${L.detailed.length > L.simplified.length ? ` — ${L.simplified.length} instead of ${L.detailed.length}` : ''}.`
@@ -55,9 +55,9 @@ export default function Settle({ ctx }) {
         </div>
       )}
 
-      <div className="section-h"><h2>{ctx.isAdmin ? 'Balances' : 'Your totals'}</h2></div>
+      <div className="section-h"><h2>{ctx.seeAll ? 'Balances' : 'Your totals'}</h2></div>
       <div className="card list">
-        {ctx.members.filter((m) => ctx.isAdmin || m.id === me).map((m) => (
+        {ctx.members.filter((m) => ctx.seeAll || m.id === me).map((m) => (
           <div key={m.id} className="xfer">
             <Avatar m={m} />
             <div className="grow">

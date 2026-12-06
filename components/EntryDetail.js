@@ -33,7 +33,7 @@ export default function EntryDetail({ ctx, entry: e }) {
             {e.liveRate && e.rateMode !== 'live' ? <> · live was {fmtRate(e.liveRate)}</> : null}
           </div>
         )}
-        {e.personal && <span className="pill sm" style={{ marginTop: 10 }}>🔒 Personal — only you see this</span>}
+        {e.personal && <span className="pill sm" style={{ marginTop: 10 }}>🙋 Personal{e.createdBy !== ctx.me ? ` · ${ctx.m(e.createdBy)?.name}'s` : ''} — not split, doesn't affect balances</span>}
       </div>
 
       {isSettle && (

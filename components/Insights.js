@@ -18,7 +18,7 @@ export default function Insights({ ctx }) {
     for (const e of state.entries) {
       if (e.type !== 'expense') continue;
       if (scope === 'group') { if (!e.personal) out.push({ e, v: e.amount * e.rate }); }
-      else if (e.personal) out.push({ e, v: e.amount * e.rate });
+      else if (e.personal) { if (e.createdBy === me) out.push({ e, v: e.amount * e.rate }); }
       else if (e.owed?.[me]) out.push({ e, v: e.owed[me] * e.rate });
     }
     return out;
@@ -63,11 +63,11 @@ export default function Insights({ ctx }) {
   return (
     <div className="page">
       <div className="topbar"><div><h1>Insights</h1><div className="sub">All amounts in {base}</div></div></div>
-      <Seg value={scope} onChange={setScope} options={[{ value: 'group', label: ctx.isAdmin ? 'Whole group' : 'Shared with me' }, { value: 'me', label: 'My spending' }]} />
+      <Seg value={scope} onChange={setScope} options={[{ value: 'group', label: ctx.seeAll ? 'Whole group' : 'Shared with me' }, { value: 'me', label: 'My spending' }]} />
 
       <div className="stats">
-        <div className="card stat"><div className="k">{scope === 'group' ? (ctx.isAdmin ? 'Group total' : 'Shared total') : 'My trip cost'}</div><div className="v num">{fmt(total, base)}</div><div className="s">{rows.length} expenses</div></div>
-        <div className="card stat"><div className="k">Per spending day</div><div className="v num">{fmt(total / activeDays, base)}</div><div className="s">{scope === 'group' && ctx.isAdmin ? `${fmt(total / activeDays / ctx.members.length, base)} per head` : `${activeDays} day${activeDays > 1 ? 's' : ''}`}</div></div>
+        <div className="card stat"><div className="k">{scope === 'group' ? (ctx.seeAll ? 'Group total' : 'Shared total') : 'My trip cost'}</div><div className="v num">{fmt(total, base)}</div><div className="s">{rows.length} expenses</div></div>
+        <div className="card stat"><div className="k">Per spending day</div><div className="v num">{fmt(total / activeDays, base)}</div><div className="s">{scope === 'group' && ctx.seeAll ? `${fmt(total / activeDays / ctx.members.length, base)} per head` : `${activeDays} day${activeDays > 1 ? 's' : ''}`}</div></div>
       </div>
 
       {!rows.length ? (
@@ -104,7 +104,7 @@ export default function Insights({ ctx }) {
             </div>
           </div>
 
-          {scope === 'group' && ctx.isAdmin && (
+          {scope === 'group' && ctx.seeAll && (
             <>
               <div className="section-h"><h2>Paid vs used</h2></div>
               <div className="card pad">

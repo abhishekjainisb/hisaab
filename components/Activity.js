@@ -20,7 +20,7 @@ export default function Activity({ ctx, seenAt }) {
             const entry = state.entries.find((e) => e.id === a.entryId);
             const who = a.actor === me ? 'You' : ctx.m(a.actor)?.name;
             const isNew = a.actor !== me && a.at > seenAt;
-            const notMine = a.involved && !a.involved.includes(me) && a.kind !== 'settings';
+            const notMine = false;
             return (
               <button key={a.id} className={`feed-i ${isNew ? 'new' : ''}`} style={{ width: '100%', textAlign: 'left' }}
                 onClick={() => (entry ? ctx.open('detail', entry) : a.kind !== 'delete' && a.kind !== 'settings' && ctx.showToast(notMine ? 'You\u2019re not part of this one, so the details stay with them' : 'This was changed since — check the list'))}>

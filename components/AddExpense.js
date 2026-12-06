@@ -179,7 +179,7 @@ export default function AddExpense({ ctx, editing }) {
             </button>
             {personal && (
               <div className="opt" style={{ background: 'transparent', borderStyle: 'dashed' }}>
-                <div className="grow small muted">Only you can see this</div>
+                <div className="grow small muted">Not split · everyone can see it</div>
               </div>
             )}
           </div>
