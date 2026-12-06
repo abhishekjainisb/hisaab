@@ -19,13 +19,14 @@ export default function SettleForm({ ctx, prefill }) {
   const editing = prefill?.id ? prefill : null;
   const [from, setFrom] = useState(prefill?.from || me);
   const [to, setTo] = useState(prefill?.to || members.find((m) => m.id !== me)?.id);
-  const [currency, setCurrency] = useState(editing?.currency || base);
-  const [expr, setExpr] = useState(editing ? String(editing.amount) : prefill?.amount ? String(Math.round(prefill.amount)) : '');
-  const [method, setMethod] = useState(editing?.method || 'upi');
+  const [currency, setCurrency] = useState(editing?.currency || prefill?.currency || base);
+  const [expr, setExpr] = useState(editing ? String(editing.amount) : prefill?.amount ? String(prefill.nudge ? prefill.amount : Math.round(prefill.amount)) : '');
+  const [method, setMethod] = useState(editing?.method || (prefill?.method && ['upi', 'cash', 'card'].includes(prefill.method) ? prefill.method : 'upi'));
   const [date, setDate] = useState(editing?.date || todayISO());
   const [reference, setReference] = useState(editing?.reference || '');
   const [note, setNote] = useState(editing?.note || '');
-  const [rateSel, setRateSel] = useState(editing && editing.currency !== base ? { mode: 'locked', rate: editing.rate, label: editing.rateLabel } : { mode: 'live' });
+  const [rateSel, setRateSel] = useState(editing && editing.currency !== base ? { mode: 'locked', rate: editing.rate, label: editing.rateLabel }
+    : prefill?.rate && prefill.currency && prefill.currency !== base ? { mode: 'locked', rate: prefill.rate, label: prefill.rateLabel || 'Same rate' } : { mode: 'live' });
   const [sub, setSub] = useState(null);
 
   const amount = evalExpr(expr);
@@ -44,7 +45,7 @@ export default function SettleForm({ ctx, prefill }) {
   let owedBefore = direct - reverse;
   if (editing && editing.from === from && editing.to === to) owedBefore += editing.amount * editing.rate;
   // Opened from a "Simplified" suggestion: measure against that suggestion (it routes debts through others)
-  const suggested = !editing && prefill?.amount && prefill.from === from && prefill.to === to ? prefill.amount : null;
+  const suggested = !editing && !prefill?.nudge && prefill?.amount && prefill.from === from && prefill.to === to ? prefill.amount : null;
   if (suggested) owedBefore = suggested;
   const after = owedBefore - baseAmt;
 

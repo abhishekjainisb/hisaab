@@ -3,7 +3,7 @@ import { fmt } from '../lib/money.js';
 import { Avatar, catOf, relTime } from './ui.js';
 import NotifyBanner from './NotifyBanner.js';
 
-const VERB = { add: 'added', edit: 'edited', delete: 'deleted', confirm: 'confirmed receiving', settings: '' };
+const VERB = { add: 'added', edit: 'edited', delete: 'deleted', confirm: 'confirmed receiving', convert: 'converted', settings: '' };
 
 export default function Activity({ ctx, seenAt }) {
   const { state, me, base } = ctx;
@@ -28,7 +28,7 @@ export default function Activity({ ctx, seenAt }) {
                 <div className="grow">
                   <div style={{ fontSize: 15 }}>
                     <b>{who}</b>{' '}
-                    {a.kind === 'settings' ? a.title : a.type === 'settle'
+                    {a.kind === 'settings' ? a.title : a.kind === 'convert' ? <>fixed an entry: <b>{a.title}</b></> : a.type === 'settle'
                       ? <>{VERB[a.kind]} a payment <b>{a.title}</b></>
                       : <>{VERB[a.kind]} {a.personal ? 'a personal expense' : ''} <b style={{ textDecoration: a.kind === 'delete' ? 'line-through' : 'none' }}>{catOf(a.category).emoji} {a.title}</b></>}
                   </div>

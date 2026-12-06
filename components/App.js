@@ -11,6 +11,7 @@ import EntryDetail from './EntryDetail.js';
 import SettleForm from './SettleForm.js';
 import Settings from './Settings.js';
 import FrontSeat from './FrontSeat.js';
+import ConvertSheet from './ConvertSheet.js';
 
 const CACHE = 'ts_state_v1';
 const OUTBOX = 'ts_outbox_v1';
@@ -124,6 +125,17 @@ export default function App({ initial, me }) {
     } catch (e) { showToast(e.message || 'Offline — try again'); load(); }
   }, [me, load, showToast, state?.members]);
 
+  const convert = useCallback(async (entry, from, to) => {
+    try {
+      const r = await fetch('/api/entries', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: entry.id, action: 'convert', from, to }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      showToast('Fixed — it\u2019s now a payment, not an expense');
+      await load();
+      return true;
+    } catch (e) { showToast(e.message === 'Failed to fetch' ? 'Needs internet — try again when online' : e.message || 'Couldn\u2019t convert'); return false; }
+  }, [load, showToast]);
+
   const saveSettings = useCallback(async (patch) => {
     const r = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
     const j = await r.json();
@@ -154,7 +166,7 @@ export default function App({ initial, me }) {
     simple: L.simplified,
     members: state.members,
     m: (id) => state.members.find((x) => x.id === id),
-    save, remove, saveSettings, confirmPayment, refreshRates, showToast, load,
+    save, remove, saveSettings, confirmPayment, convert, refreshRates, showToast, load,
     open: (kind, data) => setSheet({ kind, data }),
     close: () => setSheet(null),
     setTab,
@@ -188,6 +200,7 @@ export default function App({ initial, me }) {
       {sheet?.kind === 'settle' && <SettleForm ctx={ctx} prefill={sheet.data} />}
       {sheet?.kind === 'settings' && <Settings ctx={ctx} />}
       {sheet?.kind === 'seat' && <FrontSeat ctx={ctx} />}
+      {sheet?.kind === 'convert' && <ConvertSheet ctx={ctx} entry={sheet.data} />}
 
       {toast && (
         <div className="toast" role="status">

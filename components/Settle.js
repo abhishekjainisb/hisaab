@@ -3,12 +3,16 @@ import { useState } from 'react';
 import { fmt } from '../lib/money.js';
 import { Avatar, Icon, Seg } from './ui.js';
 import { EntryRow } from './Home.js';
+import { looksLikePayback, suggestedPair } from '../lib/payback.js';
 
 export default function Settle({ ctx }) {
   const { L, me, base, state } = ctx;
   const [mode, setMode] = useState('simple');
   const list = (mode === 'simple' ? ctx.simple : L.detailed).filter((t) => ctx.seeAll || t.from === me || t.to === me).slice().sort((a, b) => (b.from === me || b.to === me) - (a.from === me || a.to === me) || b.amount - a.amount);
   const payments = state.entries.filter((e) => e.type === 'settle');
+  const [dismissed, setDismissed] = useState(() => { try { return JSON.parse(localStorage.getItem('ts_not_payback')) || []; } catch { return []; } });
+  const suspects = state.entries.filter((e) => looksLikePayback(e) && !dismissed.includes(e.id));
+  const dismiss = (id) => { const d = [...dismissed, id]; setDismissed(d); try { localStorage.setItem('ts_not_payback', JSON.stringify(d)); } catch {} };
   const name = (id) => (id === me ? 'You' : ctx.m(id)?.name);
 
   const share = async () => {
@@ -23,6 +27,26 @@ export default function Settle({ ctx }) {
         <div><h1>Settle up</h1><div className="sub">Everything converted to {base}</div></div>
         <button className="icon-btn" onClick={share} aria-label="Share summary"><Icon n="download" s={20} /></button>
       </div>
+
+      {suspects.length > 0 && (
+        <div className="card pad" style={{ marginBottom: 14, borderColor: 'var(--saffron)' }}>
+          <div style={{ fontWeight: 700 }}>🔁 {suspects.length === 1 ? 'This looks like a payback' : `${suspects.length} entries look like paybacks`}</div>
+          <div className="small muted" style={{ margin: '2px 0 8px' }}>Logged as expenses, so they inflate group spending. Convert them to payments.</div>
+          {suspects.slice(0, 6).map((e) => {
+            const { from, to } = suggestedPair(e);
+            return (
+              <div key={e.id} className="row" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+                <div className="grow">
+                  <div style={{ fontWeight: 650 }} className="ellip">{e.title}</div>
+                  <div className="small muted num">{ctx.m(from)?.name} → {ctx.m(to)?.name} · {fmt(e.amount, e.currency)}</div>
+                </div>
+                <button className="small faint" style={{ padding: '0 8px' }} onClick={() => dismiss(e.id)}>Not one</button>
+                <button className="btn sm" onClick={() => ctx.open('convert', e)}>Fix</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <Seg value={mode} onChange={setMode} options={[{ value: 'simple', label: 'Simplified' }, { value: 'detailed', label: 'Who owes whom' }]} />
       <p className="small muted" style={{ margin: '10px 4px 12px' }}>

@@ -2,6 +2,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { CATEGORIES, METHODS } from '../trip.config.js';
 import CurrencyPicker from './CurrencyPicker.js';
+import { titleLooksLikePayback } from '../lib/payback.js';
 import { computeOwed, checkPaidBy, effectiveRate, evalExpr, fmt, fmtRate, round2, curMeta } from '../lib/money.js';
 import Keypad, { applyKey } from './Keypad.js';
 import { Sheet, Seg, NumIn, Check, Avatar, AvStack, Icon, uid, todayISO, dayLabel, catOf } from './ui.js';
@@ -183,6 +184,17 @@ export default function AddExpense({ ctx, editing }) {
               </div>
             )}
           </div>
+
+          {!E && !personal && !paidMulti && ((split.members.length === 1 && split.members[0] !== payer) || titleLooksLikePayback(title)) && (
+            <div className="card pad row" style={{ marginTop: 12, borderColor: 'var(--saffron)', gap: 10 }}>
+              <span style={{ fontSize: 22 }}>🔁</span>
+              <div className="grow small"><b>Paying someone back?</b><div className="muted">Record it as a payment so it doesn&rsquo;t count as trip spending.</div></div>
+              <button className="btn sm" onClick={() => {
+                const to = split.members.length === 1 && split.members[0] !== payer ? split.members[0] : members.find((m) => m.id !== payer)?.id;
+                ctx.close(); setTimeout(() => ctx.open('settle', { from: payer, to, amount, currency, rate, rateLabel, method, nudge: true }), 50);
+              }}>Payment</button>
+            </div>
+          )}
 
           {!personal && amount > 0 && rate > 0 && !owedRes.error && (
             <div className="small muted" style={{ textAlign: 'center', marginTop: 12 }}>

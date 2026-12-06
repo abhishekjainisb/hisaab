@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { METHODS } from '../trip.config.js';
 import { PAY_METHODS } from './SettleForm.js';
+import { looksLikePayback } from '../lib/payback.js';
 import { fmt, fmtRate } from '../lib/money.js';
 import { Sheet, Avatar, Icon, catOf, dayLabel, relTime } from './ui.js';
 
@@ -51,6 +52,12 @@ export default function EntryDetail({ ctx, entry: e }) {
             <div className="remain" style={{ background: 'var(--neg-soft)', color: 'var(--neg)' }}>Waiting for {ctx.m(e.to)?.name} to confirm</div>
           )}
         </div>
+      )}
+
+      {!isSettle && !e.personal && (
+        <button className={`btn ${looksLikePayback(e) ? '' : 'ghost'}`} style={{ marginBottom: 12 }} onClick={() => ctx.open('convert', e)}>
+          🔁 This was a payment, not an expense
+        </button>
       )}
 
       {!isSettle && !e.personal && (
