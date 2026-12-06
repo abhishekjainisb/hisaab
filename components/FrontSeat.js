@@ -49,7 +49,12 @@ export default function FrontSeat({ ctx }) {
   const last = latestDraw(draws);
   const tally = useMemo(() => seatTally(draws, members), [draws, members]);
 
-  const [pool, setPool] = useState(() => (last?.pool?.length > 1 ? last.pool : members.map((m) => m.id)));
+  const [driver, setDriver] = useState(last?.driver || null); // null = hired driver
+  const [pool, setPool] = useState(() => {
+    const p = last?.pool?.length > 1 ? last.pool : members.map((m) => m.id);
+    return last?.driver && !p.includes(last.driver) ? [...p, last.driver] : p; // keep last driver "in the car"
+  });
+  const passengers = pool.filter((id) => id !== driver);
   const [fair, setFair] = useState(last ? last.fair !== false : true);
   const [ride, setRide] = useState('');
   const [reel, setReel] = useState(() => (last ? [last.winner] : ['?']));
@@ -63,8 +68,8 @@ export default function FrontSeat({ ctx }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const timer = useRef();
 
-  const minCount = Math.min(...pool.map((id) => tally[id] ?? 0));
-  const hat = fair ? pool.filter((id) => (tally[id] ?? 0) === minCount) : pool;
+  const minCount = Math.min(...passengers.map((id) => tally[id] ?? 0));
+  const hat = fair ? passengers.filter((id) => (tally[id] ?? 0) === minCount) : passengers;
 
   const play = (winner, candidates, d) => {
     const cands = candidates.length ? candidates : [winner];
@@ -95,7 +100,7 @@ export default function FrontSeat({ ctx }) {
     if (busy || phase === 'spinning') return;
     setBusy(true); setReplayNote('');
     try {
-      const r = await fetch('/api/seat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, pool, fair, ride: ride.trim(), winner }) });
+      const r = await fetch('/api/seat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, pool: passengers, driver, fair, ride: ride.trim(), winner }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       if (action === 'reset') {
@@ -141,20 +146,34 @@ export default function FrontSeat({ ctx }) {
           {phase === 'won' && <Confetti colors={members.map((m) => m.color)} />}
           <div className="stage-foot">
             {phase === 'won' || phase === 'shown' ? (
-              winnerM && <><b>{winnerM.id === me ? 'You get the front seat!' : `${winnerM.name} gets the front seat`}</b><span>{result.kind === 'set' ? 'picked' : 'drawn'} by {result.by === me ? 'you' : ctx.m(result.by)?.name} · {relTime(result.at)}{result.redraw ? ' · re-draw' : ''}</span></>
+              winnerM && <><b>{winnerM.id === me ? 'You get the front seat!' : `${winnerM.name} gets the front seat`}</b><span>{result.kind === 'set' ? 'picked' : 'drawn'} by {result.by === me ? 'you' : ctx.m(result.by)?.name} · {relTime(result.at)}{result.driver ? ` · ${result.driver === me ? 'you\u2019re' : ctx.m(result.driver)?.name + ' is'} driving` : ''}{result.redraw ? ' · re-draw' : ''}</span></>
             ) : phase === 'spinning' ? <span>🥁</span> : <span>Pick who&rsquo;s in the car, then spin</span>}
           </div>
         </div>
         {replayNote && <p className="small muted" style={{ textAlign: 'center', margin: '8px 0 0' }}>{replayNote}</p>}
 
         {/* ── Controls ── */}
-        <div className="section-h" style={{ marginTop: 18 }}><h2>Who&rsquo;s in the car?</h2><span className="small muted">{pool.length} people</span></div>
+        <div className="section-h" style={{ marginTop: 18 }}><h2>Who&rsquo;s driving?</h2></div>
         <div className="chips">
+          <button className={`chip-b ${driver === null ? 'on' : ''}`} onClick={() => setDriver(null)}>🧑‍✈️ Hired driver</button>
           {members.map((m) => (
-            <button key={m.id} className={`chip-b ${pool.includes(m.id) ? 'on' : ''}`} onClick={() => toggle(m.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Avatar m={m} size="xs" /> {m.id === me ? 'You' : m.name}
+            <button key={m.id} className={`chip-b ${driver === m.id ? 'on' : ''}`} onClick={() => { setDriver(m.id); setPool((p) => (p.includes(m.id) ? p : [...p, m.id])); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Avatar m={m} size="xs" /> {m.id === me ? 'Me' : m.name}
             </button>
           ))}
+        </div>
+
+        <div className="section-h"><h2>Who&rsquo;s in the car?</h2><span className="small muted">{passengers.length} passengers</span></div>
+        <div className="chips">
+          {members.map((m) => {
+            const isDriver = m.id === driver;
+            return (
+              <button key={m.id} className={`chip-b ${pool.includes(m.id) && !isDriver ? 'on' : ''}`} disabled={isDriver} onClick={() => toggle(m.id)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, opacity: isDriver ? 0.55 : 1 }}>
+                <Avatar m={m} size="xs" /> {m.id === me ? 'You' : m.name}{isDriver ? ' · 🚗 driving' : ''}
+              </button>
+            );
+          })}
         </div>
 
         <button className="chk" onClick={() => setFair(!fair)} style={{ marginTop: 6 }}>
@@ -175,8 +194,8 @@ export default function FrontSeat({ ctx }) {
           ))}
         </div>
 
-        <button className="btn spin-btn" style={{ marginTop: 18 }} disabled={busy || phase === 'spinning' || pool.length < 2} onClick={() => spin('draw')}>
-          {phase === 'spinning' ? 'Spinning…' : pool.length < 2 ? 'Need at least 2 people' : result ? '🎲 Spin again' : '🎲 Spin the wheel'}
+        <button className="btn spin-btn" style={{ marginTop: 18 }} disabled={busy || phase === 'spinning' || passengers.length < 2} onClick={() => spin('draw')}>
+          {phase === 'spinning' ? 'Spinning…' : passengers.length < 2 ? 'Need at least 2 passengers' : result ? '🎲 Spin again' : '🎲 Spin the wheel'}
         </button>
         <p className="tiny faint" style={{ textAlign: 'center', margin: '8px 0 0' }}>Everyone gets notified of the result. A re-spin within 15 min for the same ride replaces the last one.</p>
 
@@ -188,7 +207,7 @@ export default function FrontSeat({ ctx }) {
               <div className="card pad">
                 <div className="caps" style={{ marginBottom: 8 }}>Tap who sits in front</div>
                 <div className="chips">
-                  {members.map((m) => (
+                  {members.filter((m) => m.id !== driver).map((m) => (
                     <button key={m.id} className="chip-b" onClick={() => spin('set', m.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       <Avatar m={m} size="xs" /> {m.id === me ? 'Me' : m.name}
                     </button>
@@ -230,7 +249,7 @@ export default function FrontSeat({ ctx }) {
                   <Avatar m={ctx.m(d.winner)} />
                   <div className="grow">
                     <div style={{ fontWeight: 650, textDecoration: d.void ? 'line-through' : 'none' }}>{d.winner === me ? 'You' : ctx.m(d.winner)?.name}{d.ride ? ` · ${d.ride}` : ''}</div>
-                    <div className="when">{d.kind === 'set' ? '👑 picked' : `🎲 drawn from ${d.hat?.length || d.pool?.length}`} by {d.by === me ? 'you' : ctx.m(d.by)?.name} · {relTime(d.at)}{d.void ? ' · replaced by a re-spin' : ''}</div>
+                    <div className="when">{d.kind === 'set' ? '👑 picked' : `🎲 drawn from ${d.hat?.length || d.pool?.length}`} by {d.by === me ? 'you' : ctx.m(d.by)?.name} · {relTime(d.at)}{d.driver ? ` · 🚗 ${ctx.m(d.driver)?.name} drove` : ''}{d.void ? ' · replaced by a re-spin' : ''}</div>
                   </div>
                 </div>
               ))}
