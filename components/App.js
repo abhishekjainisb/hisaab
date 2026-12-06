@@ -149,6 +149,8 @@ export default function App({ initial, me }) {
 
   const ctx = {
     state, me, L, base: state.trip.base, isAdmin: me === state.trip.admin,
+    // Fewest-payments plan: admin computes it locally from everything; others get their lines from the server
+    simple: me === state.trip.admin ? L.simplified : (state.settle?.simplified || []),
     members: state.members,
     m: (id) => state.members.find((x) => x.id === id),
     save, remove, saveSettings, confirmPayment, refreshRates, showToast, load,

@@ -109,7 +109,7 @@ export default function Home({ ctx, pending }) {
         <div className="lbl">{net > 0.5 ? 'You get back' : net < -0.5 ? 'You owe' : 'You’re all square'}</div>
         <div className="big num">{Math.abs(net) > 0.5 ? fmt(Math.abs(net), base) : '✓'}</div>
         <div className="small" style={{ opacity: 0.8, position: 'relative', zIndex: 1 }}>
-          {(ctx.isAdmin ? L.simplified : L.detailed).filter((t) => t.from === me || t.to === me).slice(0, 3).map((t, i) => (
+          {ctx.simple.filter((t) => t.from === me || t.to === me).slice(0, 3).map((t, i) => (
             <span key={i}>{i ? ' · ' : ''}{t.from === me ? `pay ${ctx.m(t.to)?.name}` : `${ctx.m(t.from)?.name} pays you`} {fmt(t.amount, base)}</span>
           ))}
         </div>
@@ -138,8 +138,8 @@ export default function Home({ ctx, pending }) {
       <div className="section-h"><h2>{ctx.isAdmin ? 'Everyone' : 'You & each friend'}</h2><button onClick={() => ctx.setTab('settle')}>Settle up</button></div>
       <div className="people">
         {ctx.isAdmin ? null : ctx.members.filter((m) => m.id !== me).map((m) => {
-          const owe = L.detailed.find((t) => t.from === me && t.to === m.id)?.amount || 0;
-          const get = L.detailed.find((t) => t.from === m.id && t.to === me)?.amount || 0;
+          const owe = ctx.simple.find((t) => t.from === me && t.to === m.id)?.amount || 0;
+          const get = ctx.simple.find((t) => t.from === m.id && t.to === me)?.amount || 0;
           const v = get - owe;
           return (
             <div key={m.id} className="card person">

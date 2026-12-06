@@ -47,7 +47,7 @@ Local data goes to `.data/db.json`. On Vercel a database is required; the app te
 
 ## Notes and limits
 
-- **Privacy wall:** apart from the admin, each person only sees expenses, payments, activity and notifications they're part of (they paid, they're in the split, or they added it). Their balances and settle-up are person-to-person. The admin sees everything and gets the group-wide "simplified" settle-up. Personal expenses stay visible only to their owner, admin included.
+- **Privacy wall:** apart from the admin, each person only sees expenses, payments, activity and notifications they're part of (they paid, they're in the split, or they added it). Settle-up defaults to the group-wide fewest-payments plan for everyone; each person only sees the payments that involve them ("Who owes whom" shows their direct debts). The admin sees everything. Personal expenses stay visible only to their owner, admin included.
 - **Admin:** only `admin` in `trip.config.js` (Abhishek) can change trip settings: markup, locked rates and budget. Everyone else sees them read-only but can still pick any rate on their own expense. Structural changes (people, categories, dates) are code edits plus a redeploy.
 - **Security is "friends-grade".** A 4-digit PIN locks the person out for 15 minutes after 6 wrong tries. The cookie is signed and HTTP-only. It's fine for trip money; don't reuse a PIN you use for something real.
 - **Anyone in the group can edit or delete any group expense,** like Splitwise. It all shows in Activity and triggers a notification, so nothing changes silently. Deletes are soft: the row is kept in the database.
