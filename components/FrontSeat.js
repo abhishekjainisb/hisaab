@@ -60,6 +60,7 @@ export default function FrontSeat({ ctx }) {
   const [replayNote, setReplayNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [pickMode, setPickMode] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const timer = useRef();
 
   const minCount = Math.min(...pool.map((id) => tally[id] ?? 0));
@@ -97,6 +98,10 @@ export default function FrontSeat({ ctx }) {
       const r = await fetch('/api/seat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, pool, fair, ride: ride.trim(), winner }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
+      if (action === 'reset') {
+        setReel(['?']); setAnim(false); setOffset(0); setPhase('idle'); setResult(null); setConfirmReset(false);
+        ctx.showToast('Front seat reset — everyone starts from zero'); ctx.load(); return;
+      }
       if (action === 'set') { setReel([j.draw.winner]); setAnim(false); setOffset(0); setPhase('won'); setResult(j.draw); localStorage.setItem(SEEN, j.draw.id); }
       else play(j.draw.winner, j.draw.hat, j.draw);
       setPickMode(false);
@@ -208,6 +213,13 @@ export default function FrontSeat({ ctx }) {
             </div>
           ))}
         </div>
+
+        {ctx.isAdmin && draws.length > 0 && (
+          <button className={`btn ${confirmReset ? 'danger' : 'ghost'}`} style={{ marginTop: 12 }}
+            onClick={() => { if (!confirmReset) { setConfirmReset(true); setTimeout(() => setConfirmReset(false), 4000); return; } spin('reset'); }}>
+            <Icon n="refresh" s={18} /> {confirmReset ? 'Tap again to reset tally & history' : 'Reset tally & history (admin)'}
+          </button>
+        )}
 
         {draws.length > 0 && (
           <>
