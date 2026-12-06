@@ -54,6 +54,8 @@ export const CATEGORIES = [
   { id: 'drinks', label: 'Drinks', emoji: '🍹' },
   { id: 'stay', label: 'Stay', emoji: '🏨' },
   { id: 'tuk', label: 'Tuk-tuk', emoji: '🛺' },
+  { id: 'car', label: 'Car rental', emoji: '🚙' },
+  { id: 'fuel', label: 'Fuel / Tolls', emoji: '⛽' },
   { id: 'train', label: 'Train/Bus', emoji: '🚂' },
   { id: 'flights', label: 'Flights', emoji: '✈️' },
   { id: 'activity', label: 'Activities', emoji: '🐘' },
